@@ -22,7 +22,7 @@ The existing database includes artist profiles, releases, tracks, play events, l
 
 ## Phased delivery
 - Phase 1: unified app shell, navigation, 90/10 calculator and account/wallet connection (this branch).
-- Phase 2: verified public music catalogue and secure server-side play-event ingestion; verify storage rights and media delivery.
+- Phase 2: public catalogue and track search are connected to the existing `allegro-music-api` edge function. The current catalogue query returns one published, rights-confirmed, streaming-enabled demo record. Its `audio_kind=generated_demo` and no playable asset is attached, so playback remains gated. Next: attach real licensed audio and verify signed streaming, then implement abuse-resistant server-side play-event ingestion.
 - Phase 3: creator upload and short-video pipeline, transcoding, moderation, CDN and bandwidth controls.
 - Phase 4: live broadcast, ticket checkout and replay delivery.
 - Phase 5: payment orchestration, webhook reconciliation, immutable ledger, contributor splits, pass-throughs and compliant payouts.
