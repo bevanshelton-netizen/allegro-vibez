@@ -46,6 +46,11 @@ jobs:
           sh -n scripts/izakhono/allegro-owned-runtime-probe.sh
           sh -n scripts/izakhono/node01-release-poller.sh
           sh -n scripts/izakhono/install-node01-release-poller.sh
+          # systemd-analyze checks ExecStart paths as well as unit syntax. The
+          # real executable is installed by the owner-host installer, so stage
+          # a harmless placeholder only for CI's static unit validation.
+          sudo install -d -m 0755 /opt/izakhono/bin
+          sudo install -m 0755 /usr/bin/true /opt/izakhono/bin/node01-release-poller
           systemd-analyze verify deploy/izakhono/node01-allegro-release-poller.service
 
       - name: Build production image as package validation
