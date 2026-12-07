@@ -1,0 +1,31 @@
+{
+  "schema": "izakhono.application/v1",
+  "name": "ALLEGRO VIBEZ",
+  "slug": "allegro-vibez",
+  "owner": "IZAKHONO",
+  "logical_node_id": "NODE01",
+  "identity_type": "software-runtime",
+  "runtime_host_is_separate": true,
+  "build_context": ".",
+  "dockerfile_path": "Dockerfile",
+  "container_port": 8080,
+  "health_path": "/healthz",
+  "branch": "main",
+  "public_url": "https://allegrovibez.com",
+  "production_claim": "NOT_YET_PUBLIC",
+  "readiness": {
+    "software_manifest_validated": true,
+    "runtime_host_bound": false,
+    "owner_node_activation": false,
+    "public_https_verified": false,
+    "backup_restore_verified": false,
+    "rollback_verified": false,
+    "public_ready": false,
+    "commercial_ready": false
+  },
+  "alpha": {
+    "enabled": true,
+    "public_promotion": false,
+    "commercial_promotion": false
+  }
+}
