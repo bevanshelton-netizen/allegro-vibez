@@ -27,5 +27,6 @@
     "enabled": true,
     "public_promotion": false,
     "commercial_promotion": false
-  }
+  },
+  "contract_revision": "2026-12-07.1"
 }
