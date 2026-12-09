@@ -60,7 +60,8 @@ jobs:
             sleep 2
           done
           test "$ready" = 1
-          curl -fsS http://127.0.0.1:18080/ | grep -Fq 'Your talent.'
+          curl -fsS http://127.0.0.1:18080/ -o /tmp/allegro-home.html
+          grep -Fq 'Your talent.' /tmp/allegro-home.html
           for route in /artist-onboarding.html /app/artist-os/ /creator-studio/ /app/catalogue/ /app/rights/ /app/bookings/ /app/opportunities/ /app/profile/ /live/ /radio/ /studios/ /management/ /collaborate/; do
             echo "Checking $route"
             curl -fsS "http://127.0.0.1:18080$route" >/dev/null
