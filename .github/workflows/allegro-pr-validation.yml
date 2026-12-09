@@ -1,0 +1,67 @@
+name: ALLEGRO PR Application Validation
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'index.html'
+      - 'Dockerfile'
+      - 'styles.css'
+      - 'app.js'
+      - 'app/**'
+      - 'artist-os/**'
+      - 'creator-studio/**'
+      - 'collaborate/**'
+      - 'live/**'
+      - 'radio/**'
+      - 'studios/**'
+      - 'management/**'
+      - 'marketing/**'
+      - '.github/workflows/allegro-pr-validation.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  application-validation:
+    name: Build and smoke-test application
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout pull request
+        uses: actions/checkout@v4
+
+      - name: Validate destination messaging and campaign safeguards
+        shell: bash
+        run: |
+          set -euo pipefail
+          grep -Fq 'Your talent.' index.html
+          grep -Fq 'you belong.' index.html
+          grep -Fq 'artist-onboarding.html' index.html
+          grep -Fq '90% to the artist/rightsholder pool' marketing/launch-campaign.md
+          grep -Fq 'minimum 70% allocation to the rights-holder pool' marketing/launch-campaign.md
+          grep -Fq 'Earnings are not guaranteed' marketing/launch-campaign.md
+
+      - name: Build container image
+        run: docker build --pull --tag allegro-pr-validation:${GITHUB_SHA::12} .
+
+      - name: Smoke-test application and critical routes
+        shell: bash
+        run: |
+          set -euo pipefail
+          image="allegro-pr-validation:${GITHUB_SHA::12}"
+          docker run -d --name allegro-pr-validation -p 127.0.0.1:18080:8080 "$image"
+          cleanup() { docker rm -f allegro-pr-validation >/dev/null 2>&1 || true; }
+          trap cleanup EXIT
+          ready=0
+          for attempt in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:18080/healthz >/dev/null; then ready=1; break; fi
+            sleep 2
+          done
+          test "$ready" = 1
+          curl -fsS http://127.0.0.1:18080/ | grep -Fq 'Your talent.'
+          for route in /artist-onboarding.html /app/artist-os/ /creator-studio/ /app/catalogue/ /app/rights/ /app/bookings/ /app/opportunities/ /app/profile/ /live/ /radio/ /studios/ /management/ /collaborate/; do
+            echo "Checking $route"
+            curl -fsS "http://127.0.0.1:18080$route" >/dev/null
+          done
