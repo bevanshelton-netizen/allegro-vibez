@@ -1,0 +1,44 @@
+services:
+  allegro:
+    build:
+      context: ../..
+      dockerfile: Dockerfile
+    image: allegro-vibez:owned
+    container_name: allegro-vibez
+    restart: unless-stopped
+    expose:
+      - "8080"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8080/healthz >/dev/null || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    networks:
+      - edge
+  caddy:
+    image: caddy:2-alpine
+    container_name: allegro-edge
+    restart: unless-stopped
+    depends_on:
+      allegro:
+        condition: service_healthy
+    environment:
+      ALLEGRO_DOMAIN: ${ALLEGRO_DOMAIN:?Set ALLEGRO_DOMAIN in .env}
+      ACME_EMAIL: ${ACME_EMAIL:?Set ACME_EMAIL in .env}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    networks:
+      - edge
+networks:
+  edge:
+    driver: bridge
+volumes:
+  caddy_data:
+  caddy_config:
