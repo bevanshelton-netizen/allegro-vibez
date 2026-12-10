@@ -17,6 +17,7 @@ on:
       - 'studios/**'
       - 'management/**'
       - 'marketing/**'
+      - 'infra/owned-runtime/**'
       - '.github/workflows/allegro-pr-validation.yml'
   workflow_dispatch:
 
@@ -42,6 +43,15 @@ jobs:
           grep -Fq '90% to the artist/rightsholder pool' marketing/launch-campaign.md
           grep -Fq 'minimum 70% allocation to the rights-holder pool' marketing/launch-campaign.md
           grep -Fq 'Earnings are not guaranteed' marketing/launch-campaign.md
+
+      - name: Validate IZAKHONO-owned runtime bundle
+        shell: bash
+        run: |
+          set -euo pipefail
+          sh -n infra/owned-runtime/deploy.sh
+          cp infra/owned-runtime/.env.example infra/owned-runtime/.env
+          docker compose --env-file infra/owned-runtime/.env -f infra/owned-runtime/compose.yaml config >/dev/null
+          rm infra/owned-runtime/.env
 
       - name: Build container image
         run: docker build --pull --tag allegro-pr-validation:${GITHUB_SHA::12} .
