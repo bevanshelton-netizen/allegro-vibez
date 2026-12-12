@@ -5,7 +5,11 @@
   }
 }
 
-{$ALLEGRO_DOMAIN} {
+www.allegrovibez.com {
+  redir https://allegrovibez.com{uri} permanent
+}
+
+allegrovibez.com {
   encode zstd gzip
   header {
     X-Content-Type-Options nosniff
