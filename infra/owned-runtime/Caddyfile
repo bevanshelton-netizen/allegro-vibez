@@ -5,6 +5,10 @@
   }
 }
 
+www.{$ALLEGRO_DOMAIN} {
+  redir https://{$ALLEGRO_DOMAIN}{uri} permanent
+}
+
 {$ALLEGRO_DOMAIN} {
   encode zstd gzip
   header {
