@@ -59,7 +59,7 @@ async function session(){const {data}=await sb.auth.getSession();user=data.sessi
 $('signIn').onclick=async()=>{const email=$('email').value.trim(),password=$('password').value;if(!email||!password)return msg('Enter your email and password.',true);const {error}=await sb.auth.signInWithPassword({email,password});if(error)return msg(error.message,true);await session();msg('Signed in successfully.')};
 $('signUp').onclick=async()=>{const email=$('email').value.trim(),password=$('password').value;if(!email||password.length<8)return msg('Enter an email and a password of at least 8 characters.',true);const {error}=await sb.auth.signUp({email,password});if(error)return msg(error.message,true);msg('Account request submitted. Check your email if confirmation is required.')};
 $('signOut').onclick=async()=>{await sb.auth.signOut();user=null;await session();msg('Signed out.')};sb.auth.onAuthStateChange((_e,s)=>{user=s?.user||null;if(user)wallet()});session();
-$('play').onclick=()=>{document.querySelector('.player small').textContent='Choose a rights-cleared release when the public catalogue is connected.'};
+// Keep the transport handler bound to the selected, rights-cleared audio preview.
 })();
 </script><script src="https://cdn.jsdelivr.net/npm/tus-js-client@4/dist/tus.min.js" crossorigin="anonymous"></script><script src="/music/creator-workspace.js"></script>
 </body></html>
